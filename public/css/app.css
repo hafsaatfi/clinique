@@ -1,0 +1,25 @@
+/* public/css/app.css */
+:root {
+    --medical-blue: #0056b3;
+    --soft-bg: #f8f9fa;
+}
+
+body {
+    background-color: var(--soft-bg);
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar {
+    background-color: var(--medical-blue) !important;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary {
+    background-color: var(--medical-blue);
+    border: none;
+}

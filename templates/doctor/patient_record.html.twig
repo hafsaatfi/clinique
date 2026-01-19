@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="container mt-4">
+    <a href="{{ path('app_doctor_patients_list') }}" class="btn btn-secondary mb-3">Retour à la liste</a>
+    
+    <div class="card border-primary mb-4">
+        <div class="card-header bg-primary text-white">
+            <h2>Dossier Médical : {{ patient.prenom }} {{ patient.nom|upper }}</h2>
+        </div>
+        <div class="card-body">
+            <p><strong>Email :</strong> {{ patient.email }}</p>
+            <p><strong>Téléphone :</strong> {{ patient.telephone ?? 'Non renseigné' }}</p>
+        </div>
+    </div>
+
+    <h3>Historique des Consultations</h3>
+    <div class="accordion" id="historyAccordion">
+        {% for c in history|sort((a, b) => b.dateCreation <=> a.dateCreation) %}
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ c.id }}">
+                        Consultation du {{ c.dateCreation|date('d/m/Y') }}
+                    </button>
+                </h2>
+                <div id="collapse{{ c.id }}" class="accordion-collapse collapse" data-bs-parent="#historyAccordion">
+                    <div class="accordion-body">
+                        <h5>Notes cliniques :</h5>
+                        <p>{{ c.notes|nl2br }}</p>
+                        <hr>
+                        <h5>Prescription :</h5>
+                        <p class="text-muted italic">{{ c.prescription|default('Aucune prescription')|nl2br }}</p>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">Aucun historique de consultation pour ce patient.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

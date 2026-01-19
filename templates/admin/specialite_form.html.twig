@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{% if action == 'create' %}Créer une Spécialité{% else %}Modifier la Spécialité{% endif %}{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h1 class="h5 mb-0">
+                            {% if action == 'create' %}
+                                <i class="fas fa-plus text-success"></i> Créer une nouvelle spécialité
+                            {% else %}
+                                <i class="fas fa-edit text-primary"></i> Modifier la spécialité
+                            {% endif %}
+                        </h1>
+                        <a href="{{ path('app_admin_specialites') }}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-arrow-left"></i> Retour à la liste
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">{{ message }}</div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('danger') %}
+                        <div class="alert alert-danger">{{ message }}</div>
+                    {% endfor %}
+
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                        <div class="mb-3">
+                            {{ form_label(form.nom, 'Nom de la spécialité', {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.nom, {'attr': {'class': 'form-control', 'placeholder': 'Ex: Cardiologie, Dermatologie...'}}) }}
+                            {{ form_errors(form.nom) }}
+                            <div class="form-text">Nom de la spécialité médicale</div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(form.description, 'Description (optionnel)', {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 3, 'placeholder': 'Description détaillée de la spécialité...'}}) }}
+                            {{ form_errors(form.description) }}
+                            <div class="form-text">Maximum 500 caractères</div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ path('app_admin_specialites') }}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-times"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                {% if action == 'create' %}Créer la spécialité{% else %}Enregistrer les modifications{% endif %}
+                            </button>
+                        </div>
+
+                        {{ form_rest(form) }}
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

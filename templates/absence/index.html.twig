@@ -1,0 +1,314 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Absences{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-calendar-times"></i> Gestion des Absences</h1>
+        <div>
+            <a href="{{ path('app_absence_calendrier') }}" class="btn btn-info me-2">
+                <i class="fas fa-calendar-alt"></i> Calendrier
+            </a>
+            <a href="{{ path('app_absence_new') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nouvelle demande
+            </a>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-list"></i> Mes demandes d'absence</h5>
+        </div>
+        <div class="card-body">
+            {% if current_absences is empty and upcoming_absences is empty and past_absences is empty %}
+                <p class="text-muted">Aucune demande d'absence trouvée.</p>
+            {% else %}
+                <!-- Absences actuelles -->
+                {% if current_absences is not empty %}
+                    <div class="mb-4">
+                        <h6 class="text-danger mb-3">
+                            <i class="fas fa-exclamation-triangle"></i> Absences en cours
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered border-danger">
+                                <thead class="table-danger">
+                                    <tr>
+                                        <th>Médecin</th>
+                                        <th>Date début</th>
+                                        <th>Date fin</th>
+                                        <th>Type</th>
+                                        <th>Statut</th>
+                                        <th>Commentaire</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                {% for absence in current_absences %}
+                                    <tr class="table-danger">
+                                        <td>
+                                            {% if absence.medecin %}
+                                                {{ absence.medecin.nom }} {{ absence.medecin.prenom }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td><strong>{{ absence.dateDebut ? absence.dateDebut|date('d/m/Y') : '-' }}</strong></td>
+                                        <td><strong>{{ absence.dateFin ? absence.dateFin|date('d/m/Y') : '-' }}</strong></td>
+                                        <td>
+                                            {% if absence.type %}
+                                                {% set typeLabel = absence.type|replace({'_': ' ', 'congé': 'Congé', 'arrêt': 'Arrêt', 'consultation': 'Consultation', 'événement': 'Événement', 'maladie': 'Maladie', 'professionnelle': 'Professionnelle', 'familial': 'Familial'}) %}
+                                                <span class="badge bg-danger">{{ typeLabel|title }}</span>
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if absence.statut == constant('App\\Entity\\Absence::STATUT_EN_ATTENTE') %}
+                                                <span class="badge bg-warning text-dark">En attente</span>
+                                            {% elseif absence.statut == constant('App\\Entity\\Absence::STATUT_APPROUVEE') %}
+                                                <span class="badge bg-success">Approuvée</span>
+                                            {% elseif absence.statut == constant('App\\Entity\\Absence::STATUT_REJETEE') %}
+                                                <span class="badge bg-danger">Rejetée</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ absence.statut ?: 'Inconnu' }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ absence.commentaire ?: '-' }}</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                {% if is_granted('ROLE_ADMIN') and absence.statut == constant('App\\Entity\\Absence::STATUT_EN_ATTENTE') %}
+                                                    <form method="post" action="{{ path('app_absence_approve', {id: absence.id}) }}" style="display: inline;">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('approve' ~ absence.id) }}">
+                                                        <button type="submit" class="btn btn-success btn-sm" title="Approuver">
+                                                            <i class="fas fa-check"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="{{ path('app_absence_reject', {id: absence.id}) }}" style="display: inline;">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('reject' ~ absence.id) }}">
+                                                        <button type="submit" class="btn btn-danger btn-sm" title="Rejeter">
+                                                            <i class="fas fa-times"></i>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                                
+                                                <a href="{{ path('app_absence_show', {id: absence.id}) }}"
+                                                   class="btn btn-info btn-sm">Voir</a>
+
+                                                {% if app.user == absence.medecin or is_granted('ROLE_ADMIN') %}
+                                                    <a href="{{ path('app_absence_edit', {id: absence.id}) }}"
+                                                       class="btn btn-warning btn-sm">Modifier</a>
+
+                                                    <form method="post" action="{{ path('app_absence_delete', {id: absence.id}) }}"
+                                                          style="display: inline;"
+                                                          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette demande ?')">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ absence.id) }}">
+                                                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                                    </form>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Absences prochaines -->
+                {% if upcoming_absences is not empty %}
+                    <div class="mb-4">
+                        <h6 class="text-warning mb-3">
+                            <i class="fas fa-clock"></i> Absences à venir
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered border-warning">
+                                <thead class="table-warning">
+                                    <tr>
+                                        <th>Médecin</th>
+                                        <th>Date début</th>
+                                        <th>Date fin</th>
+                                        <th>Type</th>
+                                        <th>Statut</th>
+                                        <th>Commentaire</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                {% for absence in upcoming_absences %}
+                                    <tr>
+                                        <td>
+                                            {% if absence.medecin %}
+                                                {{ absence.medecin.nom }} {{ absence.medecin.prenom }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ absence.dateDebut ? absence.dateDebut|date('d/m/Y') : '-' }}</td>
+                                        <td>{{ absence.dateFin ? absence.dateFin|date('d/m/Y') : '-' }}</td>
+                                        <td>
+                                            {% if absence.type %}
+                                                {% set typeLabel = absence.type|replace({'_': ' ', 'congé': 'Congé', 'arrêt': 'Arrêt', 'consultation': 'Consultation', 'événement': 'Événement', 'maladie': 'Maladie', 'professionnelle': 'Professionnelle', 'familial': 'Familial'}) %}
+                                                <span class="badge bg-warning text-dark">{{ typeLabel|title }}</span>
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if absence.statut == constant('App\\Entity\\Absence::STATUT_EN_ATTENTE') %}
+                                                <span class="badge bg-warning text-dark">En attente</span>
+                                            {% elseif absence.statut == constant('App\\Entity\\Absence::STATUT_APPROUVEE') %}
+                                                <span class="badge bg-success">Approuvée</span>
+                                            {% elseif absence.statut == constant('App\\Entity\\Absence::STATUT_REJETEE') %}
+                                                <span class="badge bg-danger">Rejetée</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ absence.statut ?: 'Inconnu' }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ absence.commentaire ?: '-' }}</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                {% if is_granted('ROLE_ADMIN') and absence.statut == constant('App\\Entity\\Absence::STATUT_EN_ATTENTE') %}
+                                                    <form method="post" action="{{ path('app_absence_approve', {id: absence.id}) }}" style="display: inline;">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('approve' ~ absence.id) }}">
+                                                        <button type="submit" class="btn btn-success btn-sm" title="Approuver">
+                                                            <i class="fas fa-check"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="{{ path('app_absence_reject', {id: absence.id}) }}" style="display: inline;">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('reject' ~ absence.id) }}">
+                                                        <button type="submit" class="btn btn-danger btn-sm" title="Rejeter">
+                                                            <i class="fas fa-times"></i>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                                
+                                                <a href="{{ path('app_absence_show', {id: absence.id}) }}"
+                                                   class="btn btn-info btn-sm">Voir</a>
+
+                                                {% if app.user == absence.medecin or is_granted('ROLE_ADMIN') %}
+                                                    <a href="{{ path('app_absence_edit', {id: absence.id}) }}"
+                                                       class="btn btn-warning btn-sm">Modifier</a>
+
+                                                    <form method="post" action="{{ path('app_absence_delete', {id: absence.id}) }}"
+                                                          style="display: inline;"
+                                                          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette demande ?')">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ absence.id) }}">
+                                                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                                    </form>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Absences passées -->
+                {% if past_absences is not empty %}
+                    <div class="mb-4">
+                        <h6 class="text-success mb-3">
+                            <i class="fas fa-check-circle"></i> Absences passées
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered border-success">
+                                <thead class="table-success">
+                                    <tr>
+                                        <th>Médecin</th>
+                                        <th>Date début</th>
+                                        <th>Date fin</th>
+                                        <th>Type</th>
+                                        <th>Statut</th>
+                                        <th>Commentaire</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                {% for absence in past_absences %}
+                                    <tr>
+                                        <td>
+                                            {% if absence.medecin %}
+                                                {{ absence.medecin.nom }} {{ absence.medecin.prenom }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ absence.dateDebut ? absence.dateDebut|date('d/m/Y') : '-' }}</td>
+                                        <td>{{ absence.dateFin ? absence.dateFin|date('d/m/Y') : '-' }}</td>
+                                        <td>
+                                            {% if absence.type %}
+                                                {% set typeLabel = absence.type|replace({'_': ' ', 'congé': 'Congé', 'arrêt': 'Arrêt', 'consultation': 'Consultation', 'événement': 'Événement', 'maladie': 'Maladie', 'professionnelle': 'Professionnelle', 'familial': 'Familial'}) %}
+                                                <span class="badge bg-success">{{ typeLabel|title }}</span>
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if absence.statut == constant('App\\Entity\\Absence::STATUT_EN_ATTENTE') %}
+                                                <span class="badge bg-warning text-dark">En attente</span>
+                                            {% elseif absence.statut == constant('App\\Entity\\Absence::STATUT_APPROUVEE') %}
+                                                <span class="badge bg-success">Approuvée</span>
+                                            {% elseif absence.statut == constant('App\\Entity\\Absence::STATUT_REJETEE') %}
+                                                <span class="badge bg-danger">Rejetée</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ absence.statut ?: 'Inconnu' }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ absence.commentaire ?: '-' }}</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                {% if is_granted('ROLE_ADMIN') and absence.statut == constant('App\\Entity\\Absence::STATUT_EN_ATTENTE') %}
+                                                    <form method="post" action="{{ path('app_absence_approve', {id: absence.id}) }}" style="display: inline;">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('approve' ~ absence.id) }}">
+                                                        <button type="submit" class="btn btn-success btn-sm" title="Approuver">
+                                                            <i class="fas fa-check"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="{{ path('app_absence_reject', {id: absence.id}) }}" style="display: inline;">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('reject' ~ absence.id) }}">
+                                                        <button type="submit" class="btn btn-danger btn-sm" title="Rejeter">
+                                                            <i class="fas fa-times"></i>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                                
+                                                <a href="{{ path('app_absence_show', {id: absence.id}) }}"
+                                                   class="btn btn-info btn-sm">Voir</a>
+
+                                                {% if app.user == absence.medecin or is_granted('ROLE_ADMIN') %}
+                                                    <a href="{{ path('app_absence_edit', {id: absence.id}) }}"
+                                                       class="btn btn-warning btn-sm">Modifier</a>
+
+                                                    <form method="post" action="{{ path('app_absence_delete', {id: absence.id}) }}"
+                                                          style="display: inline;"
+                                                          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette demande ?')">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ absence.id) }}">
+                                                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                                    </form>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

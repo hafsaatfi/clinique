@@ -1,0 +1,546 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Éditer un Utilisateur - Administration{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+/* Design professionnel pour le formulaire d'édition d'utilisateur */
+.user-edit-container {
+    background: #ffffff;
+    min-height: 100vh;
+    padding: 2rem 0;
+    position: relative;
+    overflow-x: hidden;
+}
+
+.user-edit-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, rgba(220, 38, 38, 0.02) 0%, rgba(234, 88, 12, 0.02) 100%);
+    pointer-events: none;
+}
+
+.user-edit-card {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border: none;
+    border-radius: 24px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    animation: slideInUp 0.8s ease-out;
+    position: relative;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.user-edit-header {
+    background: #ffffff;
+    color: #1f2937;
+    padding: 3rem 2rem;
+    text-align: center;
+    position: relative;
+    border-bottom: 4px solid #dc2626;
+}
+
+.user-edit-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(220, 38, 38, 0.05) 0%, transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.user-edit-header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 2;
+    color: #dc2626;
+}
+
+.user-edit-header p {
+    font-size: 1.1rem;
+    color: #6b7280;
+    margin: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.user-info-summary {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border: 1px solid #f59e0b;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.user-info-summary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #f59e0b, #d97706);
+    border-radius: 12px 12px 0 0;
+}
+
+.user-info-summary h3 {
+    color: #92400e;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.user-info-summary p {
+    margin: 0.25rem 0;
+    color: #78350f;
+    font-size: 0.95rem;
+}
+
+.form-section {
+    padding: 2.5rem;
+}
+
+.form-group-professional {
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.form-label-professional {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.75rem;
+    display: block;
+    font-size: 0.95rem;
+    letter-spacing: 0.025em;
+}
+
+.form-label-professional.required::after {
+    content: ' *';
+    color: #ef4444;
+    font-weight: 700;
+}
+
+.form-control-professional {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #f9fafb;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.form-control-professional:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    background: white;
+    outline: none;
+    transform: translateY(-1px);
+}
+
+.form-control-professional:hover {
+    border-color: #d1d5db;
+}
+
+.form-control-professional::placeholder {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.form-select-professional {
+    width: 100%;
+    padding: 1rem 3rem 1rem 1.25rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #f9fafb url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>') no-repeat right 1rem center;
+    background-size: 1.5rem;
+    cursor: pointer;
+    appearance: none;
+}
+
+.form-select-professional:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    background-color: white;
+    outline: none;
+    transform: translateY(-1px);
+}
+
+.form-select-professional:hover {
+    border-color: #d1d5db;
+}
+
+.form-row-professional {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .form-row-professional {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}
+
+.specialite-section {
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-top: 1rem;
+    border: 1px solid #d1d5db;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.specialite-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #dc2626, #ea580c, #f59e0b);
+    border-radius: 16px 16px 0 0;
+}
+
+.specialite-section.hidden {
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
+}
+
+.specialite-label {
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 1rem;
+    display: block;
+    font-size: 1rem;
+}
+
+.form-actions-professional {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.btn-professional {
+    padding: 1rem 2.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-professional::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-professional:hover::before {
+    left: 100%;
+}
+
+.btn-primary-professional {
+    background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%);
+    color: white;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+}
+
+.btn-primary-professional:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+}
+
+.btn-secondary-professional {
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+    color: white;
+    box-shadow: 0 4px 14px rgba(107, 114, 128, 0.3);
+}
+
+.btn-secondary-professional:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(107, 114, 128, 0.4);
+}
+
+.btn-danger-professional {
+    background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+    color: white;
+    box-shadow: 0 4px 14px rgba(127, 29, 29, 0.3);
+}
+
+.btn-danger-professional:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(127, 29, 29, 0.4);
+}
+
+.form-help-text {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-top: 0.5rem;
+    font-style: italic;
+}
+
+.form-validation-error {
+    color: #ef4444;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.form-validation-error::before {
+    content: '⚠';
+    font-size: 1rem;
+}
+
+/* Animation pour les champs */
+.form-group-professional:nth-child(1) { animation-delay: 0.1s; }
+.form-group-professional:nth-child(2) { animation-delay: 0.2s; }
+.form-group-professional:nth-child(3) { animation-delay: 0.3s; }
+.form-group-professional:nth-child(4) { animation-delay: 0.4s; }
+.form-group-professional:nth-child(5) { animation-delay: 0.5s; }
+
+.form-group-professional {
+    animation: fadeInUp 0.6s ease-out both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .user-edit-header {
+        padding: 2rem 1.5rem;
+    }
+
+    .user-edit-header h1 {
+        font-size: 2rem;
+    }
+
+    .form-section {
+        padding: 2rem 1.5rem;
+    }
+
+    .form-actions-professional {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-professional {
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="user-edit-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8">
+                <div class="user-edit-card">
+                    <div class="user-edit-header">
+                        <h1>
+                            <i class="fas fa-user-edit me-3"></i>
+                            Éditer un Utilisateur
+                        </h1>
+                        <p>Modifier les informations de l'utilisateur</p>
+                    </div>
+
+                    <div class="form-section">
+                        <!-- Résumé des informations actuelles -->
+                        <div class="user-info-summary">
+                            <h3>
+                                <i class="fas fa-info-circle"></i>
+                                Informations actuelles
+                            </h3>
+                            <p><strong>Nom complet:</strong> {{ user.prenom }} {{ user.nom }}</p>
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                            <p><strong>Rôle actuel:</strong>
+                                {% if 'ROLE_ADMIN' in user.roles %}
+                                    Administrateur
+                                {% elseif 'ROLE_MEDECIN' in user.roles %}
+                                    Médecin{% if user.specialite %} - {{ user.specialite.nom }}{% endif %}
+                                {% else %}
+                                    Patient
+                                {% endif %}
+                            </p>
+                            <p><strong>Statut:</strong> {{ user.isIsActive ? 'Actif' : 'Inactif' }}</p>
+                        </div>
+
+                        {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'class': 'user-edit-form'}}) }}
+
+                        <div class="form-group-professional">
+                            <label class="form-label-professional required" for="{{ form.email.vars.id }}">
+                                Adresse Email
+                            </label>
+                            {{ form_widget(form.email, {'attr': {'class': 'form-control-professional', 'placeholder': 'exemple@email.com'}}) }}
+                            {{ form_errors(form.email, {'attr': {'class': 'form-validation-error'}}) }}
+                        </div>
+
+                        <div class="form-row-professional">
+                            <div class="form-group-professional">
+                                <label class="form-label-professional required" for="{{ form.nom.vars.id }}">
+                                    Nom
+                                </label>
+                                {{ form_widget(form.nom, {'attr': {'class': 'form-control-professional', 'placeholder': 'Nom de famille'}}) }}
+                                {{ form_errors(form.nom, {'attr': {'class': 'form-validation-error'}}) }}
+                            </div>
+
+                            <div class="form-group-professional">
+                                <label class="form-label-professional required" for="{{ form.prenom.vars.id }}">
+                                    Prénom
+                                </label>
+                                {{ form_widget(form.prenom, {'attr': {'class': 'form-control-professional', 'placeholder': 'Prénom'}}) }}
+                                {{ form_errors(form.prenom, {'attr': {'class': 'form-validation-error'}}) }}
+                            </div>
+                        </div>
+
+                        <div class="form-group-professional">
+                            <label class="form-label-professional required" for="{{ form.roles.vars.id }}">
+                                Rôle de l'utilisateur
+                            </label>
+                            {{ form_widget(form.roles, {'attr': {'class': 'form-select-professional'}}) }}
+                            {{ form_errors(form.roles, {'attr': {'class': 'form-validation-error'}}) }}
+                        </div>
+
+                        <div class="specialite-section" id="specialite-container" style="display: none;">
+                            <label class="specialite-label" for="{{ form.specialite.vars.id }}">
+                                <i class="fas fa-stethoscope me-2"></i>
+                                Spécialité médicale
+                            </label>
+                            {{ form_widget(form.specialite, {'attr': {'class': 'form-select-professional'}}) }}
+                            {{ form_errors(form.specialite, {'attr': {'class': 'form-validation-error'}}) }}
+                        </div>
+
+                        <div class="form-group-professional">
+                            <label class="form-label-professional" for="{{ form.plainPassword.vars.id }}">
+                                Nouveau mot de passe (optionnel)
+                            </label>
+                            {{ form_widget(form.plainPassword, {'attr': {'class': 'form-control-professional', 'placeholder': 'Laisser vide pour conserver le mot de passe actuel'}}) }}
+                            <div class="form-help-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Laissez vide pour conserver le mot de passe actuel. Le nouveau mot de passe doit contenir au moins 8 caractères.
+                            </div>
+                            {{ form_errors(form.plainPassword, {'attr': {'class': 'form-validation-error'}}) }}
+                        </div>
+
+                        <div class="form-actions-professional">
+                            <button type="submit" class="btn-professional btn-primary-professional">
+                                <i class="fas fa-save"></i>
+                                Mettre à jour
+                            </button>
+
+                            <a href="{{ path('app_admin_users') }}" class="btn-professional btn-secondary-professional">
+                                <i class="fas fa-arrow-left"></i>
+                                Retour à la liste
+                            </a>
+
+                           
+                        </div>
+
+                        {{ form_rest(form) }}
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const rolesSelect = document.querySelector('#{{ form.roles.vars.id }}');
+    const specialiteContainer = document.getElementById('specialite-container');
+    const specialiteSelect = document.querySelector('#{{ form.specialite.vars.id }}');
+
+    function toggleSpecialiteField() {
+        if (!specialiteContainer || !rolesSelect) return;
+
+        const selectedRole = rolesSelect.value;
+
+        if (selectedRole === 'ROLE_MEDECIN') {
+            specialiteContainer.style.display = 'block';
+            specialiteContainer.classList.remove('hidden');
+            if (specialiteSelect) {
+                specialiteSelect.required = true;
+            }
+        } else {
+            specialiteContainer.style.display = 'none';
+            specialiteContainer.classList.add('hidden');
+            if (specialiteSelect) {
+                specialiteSelect.required = false;
+                specialiteSelect.value = '';
+            }
+        }
+    }
+
+    if (rolesSelect) {
+        rolesSelect.addEventListener('change', toggleSpecialiteField);
+    }
+
+    // Initial check
+    setTimeout(toggleSpecialiteField, 100);
+});
+</script>
+{% endblock %}

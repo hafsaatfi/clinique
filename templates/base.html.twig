@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}Cabinet Médical{% endblock %}</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+        <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+        {% block stylesheets %}{% endblock %}
+
+        <style>
+/* Navigation professionnelle moderne */
+.navbar-professional {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 50%, #059669 100%);
+    box-shadow: 0 4px 20px rgba(34, 197, 94, 0.15);
+    position: sticky;
+    top: 0;
+    z-index: 1050;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.navbar-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 70px;
+}
+
+/* Section logo et titre */
+.navbar-brand-section {
+    display: flex;
+    align-items: center;
+}
+
+.navbar-brand-professional {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    color: white;
+    transition: all 0.3s ease;
+    padding: 0.5rem;
+    border-radius: 12px;
+}
+
+.navbar-brand-professional:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: white;
+}
+
+.brand-subtitle {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Menu principal */
+.navbar-menu {
+    display: flex;
+    align-items: center;
+}
+
+.navbar-nav-professional {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 0.5rem;
+}
+
+.nav-item-professional {
+    position: relative;
+}
+
+.nav-link-professional {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-link-professional::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s;
+}
+
+.nav-link-professional:hover::before {
+    left: 100%;
+}
+
+.nav-link-professional:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.nav-link-professional.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.nav-link-professional i {
+    font-size: 1rem;
+}
+
+/* Dropdown menu */
+.dropdown-professional {
+    position: relative;
+}
+
+.dropdown-toggle-professional {
+    cursor: pointer;
+}
+
+.dropdown-toggle-professional .dropdown-arrow {
+    font-size: 0.7rem;
+    margin-left: 0.25rem;
+    transition: transform 0.3s ease;
+}
+
+.dropdown-professional:hover .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.dropdown-menu-professional {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: white;
+    min-width: 220px;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    border: none;
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+
+.dropdown-professional:hover .dropdown-menu-professional {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.dropdown-item-professional {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+    color: #374151;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    background: none;
+    width: 100%;
+    font-size: 0.9rem;
+}
+
+.dropdown-item-professional:hover {
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    color: #22c55e;
+    transform: translateX(4px);
+}
+
+.dropdown-item-professional i {
+    color: #6b7280;
+    font-size: 1rem;
+    width: 16px;
+}
+
+.dropdown-item-professional:hover i {
+    color: #22c55e;
+}
+
+.dropdown-divider-professional {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+    margin: 0.25rem 0;
+}
+
+/* Section utilisateur */
+.navbar-user-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.user-info-professional {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.user-avatar {
+    width: 35px;
+    height: 35px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: white;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.user-greeting {
+    font-size: 0.75rem;
+    opacity: 0.8;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.user-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: white;
+}
+
+.btn-logout-professional {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.btn-logout-professional:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+/* Boutons d'authentification */
+.auth-buttons {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.btn-login-professional,
+.btn-register-professional {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.btn-login-professional {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.btn-login-professional:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.btn-register-professional {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    color: #92400e;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    font-weight: 600;
+}
+
+.btn-register-professional:hover {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+/* Bouton menu mobile */
+.navbar-toggle-professional {
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.navbar-toggle-professional:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.toggle-line {
+    width: 25px;
+    height: 3px;
+    background: white;
+    margin: 3px 0;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .navbar-container {
+        padding: 0 1.5rem;
+    }
+
+    .navbar-menu {
+        display: none;
+    }
+
+    .navbar-toggle-professional {
+        display: flex;
+    }
+
+    .navbar-nav-professional {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        flex-direction: column;
+        padding: 1rem 0;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        border-radius: 0 0 16px 16px;
+        gap: 0;
+    }
+
+    .navbar-nav-professional.show {
+        display: flex;
+    }
+
+    .nav-item-professional {
+        width: 100%;
+    }
+
+    .nav-link-professional {
+        justify-content: flex-start;
+        padding: 1rem 2rem;
+        border-radius: 0;
+        margin: 0;
+    }
+
+    .dropdown-menu-professional {
+        position: static;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        box-shadow: none;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 0;
+        border-radius: 0;
+    }
+
+    .dropdown-item-professional {
+        color: rgba(255, 255, 255, 0.9);
+        padding: 0.75rem 2.5rem;
+    }
+
+    .dropdown-item-professional:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+}
+
+@media (max-width: 768px) {
+    .navbar-container {
+        padding: 0 1rem;
+        min-height: 60px;
+    }
+
+    .brand-title {
+        font-size: 1.1rem;
+    }
+
+    .brand-subtitle {
+        display: none;
+    }
+
+    .navbar-user-section {
+        gap: 0.5rem;
+    }
+
+    .user-info-professional {
+        display: none;
+    }
+
+    .auth-buttons {
+        gap: 0.5rem;
+    }
+
+    .btn-login-professional span,
+    .btn-register-professional span,
+    .btn-logout-professional span {
+        display: none;
+    }
+
+    .nav-link-professional span {
+        display: none;
+    }
+
+    .dropdown-item-professional span {
+        display: none;
+    }
+}
+
+/* Animation d'entrée */
+.navbar-professional {
+    animation: slideDown 0.6s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Largeurs de container augmentées pour toutes les pages */
+.container {
+    max-width: 1400px !important;
+}
+
+.container-fluid {
+    max-width: 100% !important;
+}
+
+/* Styles pour améliorer la lisibilité sur les pages avec fond blanc */
+body {
+    background-color: #f8fafc;
+}
+
+/* Amélioration des cartes sur toutes les pages */
+.card {
+    border: none;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border-radius: 12px;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-bottom: 1px solid #e5e7eb;
+    font-weight: 600;
+    color: #374151;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Amélioration des tableaux */
+.table {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.table thead th {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-bottom: 2px solid #22c55e;
+    color: #374151;
+    font-weight: 600;
+}
+
+/* Amélioration des formulaires */
+.form-control {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+}
+
+/* Amélioration des alertes */
+.alert {
+    border: none;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    color: #166534;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #dc2626;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: #92400e;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    color: #1e40af;
+}
+        </style>
+    </head>
+    <body>
+        <nav class="navbar-professional">
+            <div class="navbar-container">
+                <!-- Logo et titre principal -->
+                <div class="navbar-brand-section">
+                    <a href="{{ path('app_home') }}" class="navbar-brand-professional">
+                        <div class="brand-icon">
+                            <i class="fas fa-hospital-alt"></i>
+                        </div>
+                        <div class="brand-text">
+                            <span class="brand-title">Cabinet Médical</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Menu principal -->
+                <div class="navbar-menu">
+                    <ul class="navbar-nav-professional">
+                        {% if not app.user %}
+                        <li class="nav-item-professional">
+                            <a href="{{ path('app_home') }}" class="nav-link-professional {{ app.request.get('_route') == 'app_home' ? 'active' : '' }}">
+                                <i class="fas fa-home"></i>
+                                <span>Accueil</span>
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <li class="nav-item-professional">
+                                <a href="{{ path('app_admin_dashboard') }}" class="nav-link-professional {{ app.request.get('_route') == 'app_admin_dashboard' ? 'active' : '' }}">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                    <span>Tableau de bord</span>
+                                </a>
+                            </li>
+                            <li class="nav-item-professional">
+                                <a href="{{ path('app_admin_users') }}" class="nav-link-professional {{ app.request.get('_route') == 'app_admin_users' ? 'active' : '' }}">
+                                    <i class="fas fa-users"></i>
+                                    <span>Utilisateurs</span>
+                                </a>
+                            </li>
+                            <li class="nav-item-professional">
+                                <a href="{{ path('app_absence_index') }}" class="nav-link-professional {{ app.request.get('_route') starts with 'app_absence' ? 'active' : '' }}">
+                                    <i class="fas fa-calendar-times"></i>
+                                    <span>Absences</span>
+                                </a>
+                            </li>
+                            <li class="nav-item-professional">
+                                <a href="{{ path('app_admin_specialites') }}" class="nav-link-professional {{ app.request.get('_route') == 'app_admin_specialites' ? 'active' : '' }}">
+                                    <i class="fas fa-stethoscope"></i>
+                                    <span>Spécialités</span>
+                                </a>
+                            </li>
+                            <li class="nav-item-professional">
+                                <a href="{{ path('app_admin_disponibilites') }}" class="nav-link-professional {{ app.request.get('_route') == 'app_admin_disponibilites' ? 'active' : '' }}">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>Disponibilités</span>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% if is_granted('ROLE_MEDECIN') %}
+                            <li class="nav-item-professional">
+                                <a href="{{ path('app_doctor_dashboard') }}" class="nav-link-professional {{ app.request.get('_route') starts with 'app_doctor' ? 'active' : '' }}">
+                                    <i class="fas fa-user-md"></i>
+                                    <span>Espace Médecin</span>
+                                </a>
+                            </li>
+                            <li class="nav-item-professional">
+                                <a href="{{ path('app_doctor_consultations') }}" class="nav-link-professional {{ app.request.get('_route') == 'app_doctor_consultations' ? 'active' : '' }}">
+                                    <i class="fas fa-stethoscope"></i>
+                                    <span>Consultations</span>
+                                </a>
+                            </li>
+                            <li class="nav-item-professional">
+                                <a href="{{ path('app_doctor_patients_list') }}" class="nav-link-professional {{ app.request.get('_route') == 'app_doctor_patients_list' ? 'active' : '' }}">
+                                    <i class="fas fa-users"></i>
+                                    <span>Patients</span>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% if is_granted('ROLE_USER') and not is_granted('ROLE_MEDECIN') and not is_granted('ROLE_ADMIN') %}
+                            <li class="nav-item-professional">
+                                <a href="{{ path('app_patient_appointments') }}" class="nav-link-professional {{ app.request.get('_route') == 'app_patient_appointments' ? 'active' : '' }}">
+                                    <i class="fas fa-calendar-check"></i>
+                                    <span>Mes RDV</span>
+                                </a>
+                            </li>
+                            <li class="nav-item-professional">
+                                <a href="{{ path('app_patient_consultations') }}" class="nav-link-professional {{ app.request.get('_route') == 'app_patient_consultations' ? 'active' : '' }}">
+                                    <i class="fas fa-notes-medical"></i>
+                                    <span>Mes Consultations</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Section utilisateur -->
+                <div class="navbar-user-section">
+                    {% if app.user %}
+                        <div class="user-info-professional">
+                            <div class="user-avatar">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <div class="user-details">
+                                <span class="user-greeting">Bonjour</span>
+                                <span class="user-name">{{ app.user.prenom }}</span>
+                            </div>
+                        </div>
+                        <a href="{{ path('app_logout') }}" class="btn-logout-professional">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Déconnexion</span>
+                        </a>
+                    {% else %}
+                        <div class="auth-buttons">
+                            <a href="{{ path('app_login') }}" class="btn-login-professional">
+                                <i class="fas fa-sign-in-alt"></i>
+                                <span>Connexion</span>
+                            </a>
+                            <a href="{{ path('app_register') }}" class="btn-register-professional">
+                                <i class="fas fa-user-plus"></i>
+                                <span>Inscription</span>
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Bouton menu mobile -->
+                <div class="navbar-toggle-professional">
+                    <span class="toggle-line"></span>
+                    <span class="toggle-line"></span>
+                    <span class="toggle-line"></span>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid">
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ label }}">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block body %}{% endblock %}
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+        <script src="{{ asset('js/console-filter.js') }}"></script>
+        <!-- Note: Les erreurs de console concernant "Tracking Prevention" et "Failed to get main domain"
+             sont causées par les politiques de sécurité du navigateur et n'affectent pas le fonctionnement de l'application -->
+        {% block javascripts %}{% endblock %}
+
+        <script>
+// Navigation professionnelle - Gestion du menu mobile et dropdowns
+document.addEventListener('DOMContentLoaded', function() {
+    const navbarToggle = document.querySelector('.navbar-toggle-professional');
+    const navbarMenu = document.querySelector('.navbar-nav-professional');
+    const dropdowns = document.querySelectorAll('.dropdown-professional');
+
+    // Toggle menu mobile
+    if (navbarToggle && navbarMenu) {
+        navbarToggle.addEventListener('click', function() {
+            navbarMenu.classList.toggle('show');
+
+            // Animation des lignes du burger menu
+            const lines = this.querySelectorAll('.toggle-line');
+            if (navbarMenu.classList.contains('show')) {
+                lines[0].style.transform = 'rotate(45deg) translate(6px, 6px)';
+                lines[1].style.opacity = '0';
+                lines[2].style.transform = 'rotate(-45deg) translate(6px, -6px)';
+            } else {
+                lines[0].style.transform = 'none';
+                lines[1].style.opacity = '1';
+                lines[2].style.transform = 'none';
+            }
+        });
+    }
+
+    // Gestion des dropdowns sur desktop
+    dropdowns.forEach(dropdown => {
+        const toggle = dropdown.querySelector('.dropdown-toggle-professional');
+        const menu = dropdown.querySelector('.dropdown-menu-professional');
+
+        if (window.innerWidth > 1024) {
+            // Desktop: hover
+            dropdown.addEventListener('mouseenter', function() {
+                menu.style.opacity = '1';
+                menu.style.visibility = 'visible';
+                menu.style.transform = 'translateY(0)';
+            });
+
+            dropdown.addEventListener('mouseleave', function() {
+                menu.style.opacity = '0';
+                menu.style.visibility = 'hidden';
+                menu.style.transform = 'translateY(-10px)';
+            });
+        } else {
+            // Mobile: click
+            toggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                const isVisible = menu.style.opacity === '1';
+
+                // Fermer tous les autres dropdowns
+                document.querySelectorAll('.dropdown-menu-professional').forEach(otherMenu => {
+                    otherMenu.style.opacity = '0';
+                    otherMenu.style.visibility = 'hidden';
+                    otherMenu.style.transform = 'translateY(-10px)';
+                });
+
+                if (!isVisible) {
+                    menu.style.opacity = '1';
+                    menu.style.visibility = 'visible';
+                    menu.style.transform = 'translateY(0)';
+                }
+            });
+        }
+    });
+
+    // Fermer le menu mobile lors du clic sur un lien
+    document.querySelectorAll('.nav-link-professional, .dropdown-item-professional').forEach(link => {
+        link.addEventListener('click', function() {
+            if (window.innerWidth <= 1024 && navbarMenu) {
+                navbarMenu.classList.remove('show');
+                const lines = navbarToggle.querySelectorAll('.toggle-line');
+                lines[0].style.transform = 'none';
+                lines[1].style.opacity = '1';
+                lines[2].style.transform = 'none';
+            }
+        });
+    });
+
+    // Fermer le menu mobile lors du clic en dehors
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.navbar-professional') && navbarMenu) {
+            navbarMenu.classList.remove('show');
+            if (navbarToggle) {
+                const lines = navbarToggle.querySelectorAll('.toggle-line');
+                lines[0].style.transform = 'none';
+                lines[1].style.opacity = '1';
+                lines[2].style.transform = 'none';
+            }
+        }
+    });
+
+    // Gestion du redimensionnement de fenêtre
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 1024 && navbarMenu) {
+            navbarMenu.classList.remove('show');
+            if (navbarToggle) {
+                const lines = navbarToggle.querySelectorAll('.toggle-line');
+                lines[0].style.transform = 'none';
+                lines[1].style.opacity = '1';
+                lines[2].style.transform = 'none';
+            }
+        }
+    });
+});
+        </script>
+    </body>
+</html>

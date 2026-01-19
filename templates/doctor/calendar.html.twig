@@ -1,0 +1,143 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Calendrier des Rendez-vous - Médecin{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<link href="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.8/main.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.8/main.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fullcalendar/timegrid@6.1.8/main.min.css" rel="stylesheet">
+<style>
+    #calendar {
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    .fc-event {
+        cursor: pointer;
+    }
+    .fc-event:hover {
+        opacity: 0.8;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Calendrier des Rendez-vous</h1>
+        <a href="{{ path('app_doctor_dashboard') }}" class="btn btn-secondary">Retour au tableau de bord</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-9">
+            <div id="calendar"></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Légende</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <span class="badge" style="background-color: #28a745;">Confirmé</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge" style="background-color: #ffc107;">En attente</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge" style="background-color: #dc3545;">Annulé</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge" style="background-color: #6c757d;">Terminé</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour les détails du rendez-vous -->
+<div class="modal fade" id="eventModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Détails du rendez-vous</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Patient:</strong> <span id="patientName"></span></p>
+                <p><strong>Date et heure:</strong> <span id="eventDateTime"></span></p>
+                <p><strong>Statut:</strong> <span id="eventStatus"></span></p>
+                <p><strong>Description:</strong> <span id="eventDescription"></span></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                <a id="viewPatientBtn" href="#" class="btn btn-primary">Voir le dossier patient</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<!-- FullCalendar from CDNJS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/6.1.8/index.global.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('FullCalendar script loaded');
+
+    // Test if FullCalendar is available
+    if (typeof FullCalendar === 'undefined') {
+        console.error('FullCalendar is not loaded');
+        document.getElementById('calendar').innerHTML = '<div class="alert alert-danger">Erreur: FullCalendar n\'est pas chargé</div>';
+        return;
+    }
+
+    console.log('Initializing calendar...');
+
+    const calendarEl = document.getElementById('calendar');
+    if (!calendarEl) {
+        console.error('Calendar element not found');
+        return;
+    }
+
+    try {
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'timeGridWeek',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            locale: 'fr',
+            firstDay: 1,
+            slotMinTime: '08:00:00',
+            slotMaxTime: '18:00:00',
+            height: 'auto',
+            events: {
+                url: '{{ path('app_doctor_api_rendezvous') }}',
+                method: 'GET',
+                failure: function() {
+                    console.error('Failed to load events');
+                },
+                success: function(events) {
+                    console.log('Events loaded:', events);
+                }
+            },
+            eventClick: function(info) {
+                console.log('Event clicked:', info.event);
+                alert('Rendez-vous: ' + info.event.title + '\nDate: ' + info.event.start.toLocaleString('fr-FR'));
+            }
+        });
+
+        calendar.render();
+        console.log('Calendar rendered successfully');
+    } catch (error) {
+        console.error('Error initializing calendar:', error);
+        calendarEl.innerHTML = '<div class="alert alert-danger">Erreur lors de l\'initialisation du calendrier: ' + error.message + '</div>';
+    }
+});
+</script>
+{% endblock %}

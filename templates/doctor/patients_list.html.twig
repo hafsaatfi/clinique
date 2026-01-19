@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-users"></i> Mes Patients</h1>
+        <a href="{{ path('app_doctor_dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour au tableau de bord
+        </a>
+    </div>
+
+    {% if patients_data is empty %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Aucun patient n'a encore pris rendez-vous avec vous.
+        </div>
+    {% else %}
+        <div class="row">
+            {% for data in patients_data %}
+            {% set patient = data.patient %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            {{ patient.nom|upper }} {{ patient.prenom }}
+                        </h5>
+                        {% if patient.isIsActive %}
+                            <span class="badge bg-success">Actif</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactif</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <p class="mb-1"><strong><i class="fas fa-phone"></i> Téléphone:</strong></p>
+                                <p class="text-muted">{{ patient.telephone ?: 'Non renseigné' }}</p>
+                            </div>
+                            <div class="col-sm-6">
+                                <p class="mb-1"><strong><i class="fas fa-envelope"></i> Email:</strong></p>
+                                <p class="text-muted">{{ patient.email }}</p>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <h4 class="text-primary mb-0">{{ data.past_appointments }}</h4>
+                                    <small class="text-muted">RDV passés</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <h4 class="text-success mb-0">{{ data.future_appointments }}</h4>
+                                    <small class="text-muted">RDV à venir</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if data.next_appointment %}
+                        <div class="mt-3 p-2 bg-light rounded">
+                            <p class="mb-1"><strong><i class="fas fa-calendar-check"></i> Prochain RDV:</strong></p>
+                            <p class="text-primary mb-0">{{ data.next_appointment.dateHeure|date('d/m/Y H:i') }}</p>
+                            <small class="text-muted">Statut: {{ data.next_appointment.statut }}</small>
+                        </div>
+                        {% endif %}
+
+                        {% if data.last_consultation %}
+                        <div class="mt-2 p-2 bg-light rounded">
+                            <p class="mb-1"><strong><i class="fas fa-notes-medical"></i> Dernière consultation:</strong></p>
+                            <p class="text-muted mb-0">{{ data.last_consultation.dateCreation|date('d/m/Y') }}</p>
+                            {% if data.last_consultation.notes %}
+                            <small class="text-truncate d-block">{{ data.last_consultation.notes }}</small>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer">
+                        <a href="{{ path('app_doctor_patient_record', {id: patient.id}) }}"
+                           class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-folder-open"></i> Voir le dossier complet
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

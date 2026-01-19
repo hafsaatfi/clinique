@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Configuration des Quotas & Horaires - Admin{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Configuration des Quotas & Horaires</h1>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+
+    <div class="table-responsive">
+        <table class="table table-bordered mt-3">
+            <thead class="table-light">
+                <tr>
+                    <th>Jour</th>
+                    <th>Heures</th>
+                    <th>Quota Max</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for d in dispos %}
+                <tr>
+                    <td><strong>{{ d.jourSemaine }}</strong></td>
+                    <td>{{ d.heureDebut|date('H:i') }} - {{ d.heureFin|date('H:i') }}</td>
+                    <td><span class="badge bg-primary">{{ d.quotaMax }} patients</span></td>
+                    <td>
+                        <a href="{{ path('app_admin_dispo_edit', {id: d.id}) }}" class="btn btn-sm btn-warning">Modifier</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-3">
+        <a href="{{ path('app_admin_dashboard') }}" class="btn btn-secondary">Retour au tableau de bord</a>
+    </div>
+</div>
+{% endblock %}

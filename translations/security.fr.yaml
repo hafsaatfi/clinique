@@ -1,0 +1,18 @@
+security:
+    login:
+        username: "Nom d'utilisateur"
+        password: "Mot de passe"
+        remember_me: "Se souvenir de moi"
+        submit: "Se connecter"
+
+    # Messages d'erreur d'authentification
+    "Invalid credentials.": "Identifiants invalides."
+    "User account is disabled.": "Le compte utilisateur est désactivé."
+    "User account is locked.": "Le compte utilisateur est verrouillé."
+    "User account has expired.": "Le compte utilisateur a expiré."
+    "Credentials have expired.": "Les identifiants ont expiré."
+    "Bad credentials.": "Mauvais identifiants."
+    "The presented password is invalid.": "Le mot de passe fourni est invalide."
+    "The presented password cannot be empty.": "Le mot de passe ne peut pas être vide."
+    "Too many failed login attempts, please try again later.": "Trop de tentatives de connexion échouées, veuillez réessayer plus tard."
+    "The token is invalid.": "Le jeton est invalide."

@@ -1,0 +1,477 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - Cabinet Médical{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+/* Design professionnel pour la page d'inscription */
+.register-container {
+    background: #ffffff;
+    min-height: 100vh;
+    padding: 2rem 0;
+    position: relative;
+    overflow-x: hidden;
+}
+
+.register-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, rgba(34, 197, 94, 0.02) 0%, rgba(59, 130, 246, 0.02) 100%);
+    pointer-events: none;
+}
+
+.register-card {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border: none;
+    border-radius: 24px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    animation: slideInUp 0.8s ease-out;
+    position: relative;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.register-header {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+    padding: 3rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.register-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.register-header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 2;
+}
+
+.register-header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.register-form-section {
+    padding: 2.5rem;
+}
+
+.form-group-register {
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.form-label-register {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.75rem;
+    display: block;
+    font-size: 0.95rem;
+    letter-spacing: 0.025em;
+}
+
+.form-label-register.required::after {
+    content: ' *';
+    color: #ef4444;
+    font-weight: 700;
+}
+
+.form-control-register {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #f9fafb;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.form-control-register:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+    background: white;
+    outline: none;
+    transform: translateY(-1px);
+}
+
+.form-control-register:hover {
+    border-color: #d1d5db;
+}
+
+.form-control-register::placeholder {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.form-row-register {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .form-row-register {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}
+
+.checkbox-container-register {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: #f9fafb;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.checkbox-container-register input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-right: 0.75rem;
+    margin-top: 0.125rem;
+    accent-color: #22c55e;
+}
+
+.checkbox-container-register label {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #374151;
+    line-height: 1.5;
+    cursor: pointer;
+    flex: 1;
+}
+
+.btn-register {
+    width: 100%;
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+    box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3);
+}
+
+.btn-register::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-register:hover::before {
+    left: 100%;
+}
+
+.btn-register:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+}
+
+.alert-register {
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    border: none;
+    font-weight: 500;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #dc2626;
+    border-left: 4px solid #dc2626;
+}
+
+.form-help-text {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-top: 0.5rem;
+    font-style: italic;
+}
+
+.login-link {
+    color: #22c55e;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.login-link:hover {
+    color: #15803d;
+    text-decoration: underline;
+}
+
+.terms-content h6 {
+    color: #22c55e;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.terms-content h6:first-child {
+    margin-top: 0;
+}
+
+.terms-content p {
+    line-height: 1.6;
+    color: #374151;
+}
+
+.terms-content ul {
+    padding-left: 1.5rem;
+}
+
+.terms-content li {
+    margin-bottom: 0.25rem;
+}
+
+/* Animation pour les champs */
+.form-group-register:nth-child(1) { animation-delay: 0.1s; }
+.form-group-register:nth-child(2) { animation-delay: 0.2s; }
+.form-group-register:nth-child(3) { animation-delay: 0.3s; }
+.form-group-register:nth-child(4) { animation-delay: 0.4s; }
+.form-group-register:nth-child(5) { animation-delay: 0.5s; }
+
+.form-group-register {
+    animation: fadeInUp 0.6s ease-out both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .register-header {
+        padding: 2rem 1.5rem;
+    }
+
+    .register-header h1 {
+        font-size: 2rem;
+    }
+
+    .register-form-section {
+        padding: 2rem 1.5rem;
+    }
+
+    .register-card {
+        margin: 0 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="register-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-8 col-xl-7">
+                <div class="register-card">
+                    <div class="register-header">
+                        <h1>
+                            <i class="fas fa-user-plus me-3"></i>
+                            Inscription
+                        </h1>
+                        <p>Rejoignez notre équipe médicale</p>
+                    </div>
+
+                    <div class="register-form-section">
+                        {{ form_errors(registrationForm) }}
+
+                        {{ form_start(registrationForm, {'attr': {'novalidate': 'novalidate', 'class': 'register-form'}}) }}
+
+                        <div class="form-row-register">
+                            <div class="form-group-register">
+                                <label class="form-label-register required" for="{{ registrationForm.nom.vars.id }}">
+                                    <i class="fas fa-user me-2"></i>
+                                    Nom
+                                </label>
+                                {{ form_widget(registrationForm.nom, {'attr': {'class': 'form-control-register', 'placeholder': 'Votre nom de famille'}}) }}
+                                {{ form_errors(registrationForm.nom, {'attr': {'class': 'alert alert-danger alert-register'}}) }}
+                            </div>
+
+                            <div class="form-group-register">
+                                <label class="form-label-register required" for="{{ registrationForm.prenom.vars.id }}">
+                                    <i class="fas fa-user me-2"></i>
+                                    Prénom
+                                </label>
+                                {{ form_widget(registrationForm.prenom, {'attr': {'class': 'form-control-register', 'placeholder': 'Votre prénom'}}) }}
+                                {{ form_errors(registrationForm.prenom, {'attr': {'class': 'alert alert-danger alert-register'}}) }}
+                            </div>
+                        </div>
+
+                        <div class="form-group-register">
+                            <label class="form-label-register required" for="{{ registrationForm.email.vars.id }}">
+                                <i class="fas fa-envelope me-2"></i>
+                                Adresse e-mail
+                            </label>
+                            {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control-register', 'placeholder': 'exemple@email.com'}}) }}
+                            {{ form_errors(registrationForm.email, {'attr': {'class': 'alert alert-danger alert-register'}}) }}
+                        </div>
+
+                        <div class="form-group-register">
+                            <label class="form-label-register" for="{{ registrationForm.telephone.vars.id }}">
+                                <i class="fas fa-phone me-2"></i>
+                                Téléphone
+                            </label>
+                            {{ form_widget(registrationForm.telephone, {'attr': {'class': 'form-control-register', 'placeholder': '06 12 34 56 78'}}) }}
+                            {{ form_errors(registrationForm.telephone, {'attr': {'class': 'alert alert-danger alert-register'}}) }}
+                        </div>
+
+                        <div class="form-group-register">
+                            <label class="form-label-register required" for="{{ registrationForm.plainPassword.vars.id }}">
+                                <i class="fas fa-lock me-2"></i>
+                                Mot de passe
+                            </label>
+                            {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control-register', 'placeholder': 'Créez un mot de passe sécurisé'}}) }}
+                            <div class="form-help-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Le mot de passe doit contenir au moins 8 caractères avec des lettres, chiffres et symboles
+                            </div>
+                            {{ form_errors(registrationForm.plainPassword, {'attr': {'class': 'alert alert-danger alert-register'}}) }}
+                        </div>
+
+                        <div class="checkbox-container-register">
+                            {{ form_widget(registrationForm.agreeTerms) }}
+                            {{ form_label(registrationForm.agreeTerms, 'J\'accepte les conditions d\'utilisation et la politique de confidentialité', {'label_attr': {'class': 'form-check-label'}}) }}
+                            <button type="button" class="btn btn-sm btn-outline-primary ms-2" data-bs-toggle="modal" data-bs-target="#termsModal">
+                                <i class="fas fa-eye"></i> Voir les conditions
+                            </button>
+                            {{ form_errors(registrationForm.agreeTerms, {'attr': {'class': 'alert alert-danger alert-register'}}) }}
+                        </div>
+
+                        <button type="submit" class="btn-register">
+                            <i class="fas fa-user-plus"></i>
+                            S'inscrire
+                        </button>
+
+                        {{ form_rest(registrationForm) }}
+                        {{ form_end(registrationForm) }}
+
+                        <div class="text-center mt-4">
+                            <p class="text-muted">
+                                Déjà un compte ?
+                                <a href="{{ path('app_login') }}" class="login-link">Se connecter</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal des conditions d'utilisation -->
+<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="termsModalLabel">
+                    <i class="fas fa-file-contract me-2"></i>
+                    Conditions d'utilisation et Politique de confidentialité
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div class="terms-content">
+                    <h6>1. Acceptation des conditions</h6>
+                    <p>En utilisant notre plateforme de gestion médicale, vous acceptez d'être lié par ces conditions d'utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre service.</p>
+
+                    <h6>2. Description du service</h6>
+                    <p>Notre plateforme permet la gestion des rendez-vous médicaux, des consultations et des dossiers patients pour les cabinets médicaux.</p>
+
+                    <h6>3. Responsabilités de l'utilisateur</h6>
+                    <p>Vous êtes responsable de :</p>
+                    <ul>
+                        <li>La confidentialité de vos informations de connexion</li>
+                        <li>L'exactitude des informations que vous fournissez</li>
+                        <li>L'utilisation appropriée de la plateforme</li>
+                    </ul>
+
+                    <h6>4. Protection des données</h6>
+                    <p>Nous nous engageons à protéger vos données personnelles conformément au RGPD et aux réglementations en vigueur sur la protection des données médicales.</p>
+
+                    <h6>5. Confidentialité médicale</h6>
+                    <p>Toutes les informations médicales sont traitées avec la plus stricte confidentialité et ne sont accessibles qu'aux professionnels de santé autorisés.</p>
+
+                    <h6>6. Modification des conditions</h6>
+                    <p>Nous nous réservons le droit de modifier ces conditions à tout moment. Les utilisateurs seront informés des changements majeurs.</p>
+
+                    <h6>7. Contact</h6>
+                    <p>Pour toute question concernant ces conditions, contactez notre équipe support.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">J'accepte</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

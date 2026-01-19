@@ -1,0 +1,249 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord Docteur{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-user-md"></i> Espace Médecin</h1>
+        <div>
+            <a href="{{ path('app_doctor_calendar') }}" class="btn btn-primary me-2">
+                <i class="fas fa-calendar-alt"></i> Vue Calendrier
+            </a>
+            <a href="{{ path('app_doctor_patients_list') }}" class="btn btn-outline-primary me-2">
+                <i class="fas fa-users"></i> Patients
+            </a>
+            <a href="{{ path('app_doctor_consultations') }}" class="btn btn-outline-success me-2">
+                <i class="fas fa-notes-medical"></i> Consultations
+            </a>
+            <a href="{{ path('app_doctor_prix_consultation') }}" class="btn btn-outline-warning">
+                <i class="fas fa-money-bill-wave"></i> Prix Consultation
+            </a>
+            <a href="{{ path('app_absence_index') }}" class="btn btn-outline-info">
+                <i class="fas fa-calendar-times"></i> Mes Absences
+            </a>
+        </div>
+    </div>
+
+    <!-- Statut d'absence -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-user-clock"></i> Mon statut actuel</h5>
+                </div>
+                <div class="card-body">
+                    {% set today = 'now'|date('Y-m-d') %}
+                    {% set currentAbsence = null %}
+                    
+                    {# Vérifier si le médecin a une absence active aujourd'hui #}
+                    {% for absence in absences %}
+                        {% if absence.dateDebut <= today and absence.dateFin >= today %}
+                            {% set currentAbsence = absence %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if currentAbsence %}
+                        <div class="alert alert-danger d-flex align-items-center">
+                            <i class="fas fa-calendar-times fa-2x me-3"></i>
+                            <div>
+                                <h5 class="alert-heading mb-1">Vous êtes actuellement absent</h5>
+                                <p class="mb-1">
+                                    <strong>Type :</strong> 
+                                    {% set typeLabel = currentAbsence.type|replace({'_': ' ', 'congé': 'Congé', 'arrêt': 'Arrêt', 'consultation': 'Consultation', 'événement': 'Événement', 'maladie': 'Maladie', 'professionnelle': 'Professionnelle', 'familial': 'Familial'}) %}
+                                    {{ typeLabel|title }}
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Période :</strong> {{ currentAbsence.dateDebut|date('d/m/Y') }} - {{ currentAbsence.dateFin|date('d/m/Y') }}
+                                </p>
+                                {% if currentAbsence.commentaire %}
+                                    <p class="mb-0"><strong>Commentaire :</strong> {{ currentAbsence.commentaire }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-success d-flex align-items-center">
+                            <i class="fas fa-check-circle fa-2x me-3"></i>
+                            <div>
+                                <h5 class="alert-heading mb-1">Vous êtes disponible</h5>
+                                <p class="mb-0">Aucune absence enregistrée pour aujourd'hui.</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mt-3">
+                        <a href="{{ path('app_absence_new') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Déclarer une absence
+                        </a>
+                        <a href="{{ path('app_absence_index') }}" class="btn btn-outline-secondary ms-2">
+                            <i class="fas fa-list"></i> Voir mes absences
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>{{ stats.today_count }}</h3>
+                    <p class="mb-0">RDV Aujourd'hui</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>{{ stats.week_count }}</h3>
+                    <p class="mb-0">RDV Cette Semaine</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>{{ stats.total_patients }}</h3>
+                    <p class="mb-0">Patients Totaux</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <h3>{{ stats.total_appointments }}</h3>
+                    <p class="mb-0">RDV Totaux</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Prochains Rendez-vous -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-clock"></i> Prochains Rendez-vous</h5>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_appointments is empty %}
+                        <p class="text-muted">Aucun rendez-vous à venir</p>
+                    {% else %}
+                        <div class="list-group list-group-flush">
+                            {% for rdv in upcoming_appointments %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ rdv.patient.nom }} {{ rdv.patient.prenom }}</strong><br>
+                                    <small class="text-muted">{{ rdv.dateHeure|date('d/m/Y H:i') }}</small>
+                                </div>
+                                <span class="badge
+                                    {% if rdv.statut == 'EN_ATTENTE' %}bg-warning text-dark
+                                    {% elseif rdv.statut == 'CONFIRME' %}bg-success
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ rdv.statut }}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Consultations Récentes -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-notes-medical"></i> Consultations Récentes</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_consultations is empty %}
+                        <p class="text-muted">Aucune consultation récente</p>
+                    {% else %}
+                        <div class="list-group list-group-flush">
+                            {% for consultation in recent_consultations %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong>{{ consultation.patient.nom }} {{ consultation.patient.prenom }}</strong><br>
+                                        <small class="text-muted">{{ consultation.dateCreation|date('d/m/Y H:i') }}</small>
+                                    </div>
+                                    <a href="{{ path('app_doctor_consultation_pdf', {id: consultation.id}) }}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download"></i> PDF
+                                    </a>
+                                </div>
+                                {% if consultation.notes %}
+                                <p class="mb-0 mt-2 text-truncate">{{ consultation.notes }}</p>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rendez-vous Récents -->
+    <div class="card mt-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="fas fa-calendar-check"></i> Rendez-vous Récents</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Patient</th>
+                            <th>Date & Heure</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for rdv in appointments %}
+                        <tr>
+                            <td>
+                                <strong>{{ rdv.patient.nom }} {{ rdv.patient.prenom }}</strong>
+                                {% if rdv.patient.telephone %}
+                                <br><small class="text-muted">{{ rdv.patient.telephone }}</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ rdv.dateHeure|date('d/m/Y H:i') }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if rdv.statut == 'EN_ATTENTE' %}bg-warning text-dark
+                                    {% elseif rdv.statut == 'CONFIRME' %}bg-success
+                                    {% elseif rdv.statut == 'TERMINE' %}bg-primary
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ rdv.statut }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if rdv.statut == 'EN_ATTENTE' %}
+                                        <a href="{{ path('app_doctor_set_status', {id: rdv.id, nouveauStatut: 'CONFIRME'}) }}"
+                                           class="btn btn-success">Confirmer</a>
+                                        <a href="{{ path('app_doctor_set_status', {id: rdv.id, nouveauStatut: 'ANNULE'}) }}"
+                                           class="btn btn-danger">Annuler</a>
+                                    {% elseif rdv.statut == 'CONFIRME' %}
+                                        <a href="{{ path('app_doctor_consultation_new', {id: rdv.id}) }}"
+                                           class="btn btn-primary">Terminer</a>
+                                    {% elseif rdv.statut == 'TERMINE' %}
+                                        <a href="{{ path('app_doctor_patient_record', {id: rdv.patient.id}) }}"
+                                           class="btn btn-outline-info">Dossier</a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

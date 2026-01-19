@@ -1,0 +1,615 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord Administrateur{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+/* Styles généraux */
+.dashboard-container {
+    background: #ffffff;
+    min-height: 100vh;
+    padding: 20px 0;
+}
+
+.dashboard-header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dashboard-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+}
+
+.dashboard-subtitle {
+    color: #6c757d;
+    font-size: 1.1rem;
+    font-weight: 400;
+}
+
+/* Cartes de statistiques */
+.stat-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    position: relative;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+}
+
+.stat-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card .card-body {
+    padding: 25px;
+    text-align: center;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    font-size: 1.8rem;
+    color: white;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #2d3748;
+}
+
+.stat-label {
+    color: #718096;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Graphiques */
+.chart-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.chart-card .card-header {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    border: none;
+    padding: 20px 25px;
+}
+
+.chart-card .card-header h5 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.chart-container {
+    position: relative;
+    height: 350px;
+    width: 100%;
+    padding: 20px;
+}
+
+/* Actions rapides */
+.actions-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.actions-card .card-header {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    border: none;
+    padding: 20px 25px;
+}
+
+.actions-card .card-header h5 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.action-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 15px;
+    padding: 25px 15px;
+    text-decoration: none;
+    color: #4a5568;
+    transition: all 0.3s ease;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn:hover {
+    background: white;
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    color: #2d3748;
+    text-decoration: none;
+}
+
+.action-btn i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #667eea;
+}
+
+.action-btn span {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dashboard-title {
+        font-size: 2rem;
+    }
+
+    .stat-card .card-body {
+        padding: 20px;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+    }
+
+    .chart-container {
+        height: 280px;
+    }
+
+    .action-btn {
+        height: 100px;
+        padding: 20px 10px;
+    }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stat-card, .chart-card, .actions-card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.stat-card:nth-child(1) { animation-delay: 0.1s; }
+.stat-card:nth-child(2) { animation-delay: 0.2s; }
+.stat-card:nth-child(3) { animation-delay: 0.3s; }
+.stat-card:nth-child(4) { animation-delay: 0.4s; }
+.stat-card:nth-child(5) { animation-delay: 0.5s; }
+.stat-card:nth-child(6) { animation-delay: 0.6s; }
+.stat-card:nth-child(7) { animation-delay: 0.7s; }
+.stat-card:nth-child(8) { animation-delay: 0.8s; }
+
+.chart-card:nth-child(1) { animation-delay: 0.9s; }
+.chart-card:nth-child(2) { animation-delay: 1.0s; }
+.actions-card { animation-delay: 1.1s; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-container">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title mb-3">
+                        <i class="fas fa-tachometer-alt me-3"></i> Tableau de Bord Administrateur
+                    </h1>
+                    <p class="dashboard-subtitle mb-0">Vue d'ensemble complète de l'activité du cabinet médical</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques principales -->
+        <div class="row mt-4">
+            <!-- Utilisateurs totaux -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-number">{{ nbUsers }}</div>
+                        <div class="stat-label">Utilisateurs inscrits</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patients -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #17a2b8, #4facfe);">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div class="stat-number">{{ nbPatients }}</div>
+                        <div class="stat-label">Patients</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Médecins -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="stat-number">{{ nbMedecins }}</div>
+                        <div class="stat-label">Médecins</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Administrateurs -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a, #fee140);">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="stat-number">{{ nbAdmins }}</div>
+                        <div class="stat-label">Administrateurs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques d'activité -->
+        <div class="row">
+            <!-- RDV aujourd'hui -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #ff9a9e, #fecfef);">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div class="stat-number">{{ nbRdvToday }}</div>
+                        <div class="stat-label">RDV aujourd'hui</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RDV cette semaine -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #a8edea, #fed6e3);">
+                            <i class="fas fa-calendar-week"></i>
+                        </div>
+                        <div class="stat-number">{{ nbRdvThisWeek }}</div>
+                        <div class="stat-label">RDV cette semaine</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spécialités -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #ffecd2, #fcb69f);">
+                            <i class="fas fa-stethoscope"></i>
+                        </div>
+                        <div class="stat-number">{{ nbSpecialites }}</div>
+                        <div class="stat-label">Spécialités ({{ nbSpecialitesUsed }} utilisées)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consultations -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #d299c2, #fef9d7);">
+                            <i class="fas fa-notes-medical"></i>
+                        </div>
+                        <div class="stat-number">{{ nbConsultations }}</div>
+                        <div class="stat-label">Consultations totales</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- Graphiques -->
+    <div class="row mt-5">
+        <!-- Graphique des utilisateurs par rôle -->
+        <div class="col-lg-6 mb-4">
+            <div class="card chart-card h-100">
+                <div class="card-header chart-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Répartition des utilisateurs par rôle
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="usersByRoleChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphique des RDV par jour -->
+        <div class="col-lg-6 mb-4">
+            <div class="card chart-card h-100">
+                <div class="card-header chart-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Rendez-vous par jour (7 derniers jours)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="rdvByDayChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques supplémentaires -->
+    <div class="row">
+        <!-- Graphique des spécialités utilisées -->
+        <div class="col-lg-6 mb-4">
+            <div class="card chart-card h-100">
+                <div class="card-header chart-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Utilisation des spécialités médicales
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="specialitesChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphique des consultations par mois -->
+        <div class="col-lg-6 mb-4">
+            <div class="card chart-card h-100">
+                <div class="card-header chart-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-area me-2"></i>Consultations par mois (6 derniers mois)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="consultationsByMonthChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card action-card">
+                <div class="card-header action-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bolt me-2"></i>Actions rapides
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ path('app_admin_user_create') }}" class="btn action-btn btn-primary w-100">
+                                <i class="fas fa-user-plus me-2"></i>Ajouter un utilisateur
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ path('app_admin_specialites') }}" class="btn action-btn btn-success w-100">
+                                <i class="fas fa-stethoscope me-2"></i>Gérer les spécialités
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ path('app_admin_users') }}" class="btn action-btn btn-info w-100">
+                                <i class="fas fa-users me-2"></i>Gérer les utilisateurs
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ path('app_appointment') }}" class="btn action-btn btn-warning w-100">
+                                <i class="fas fa-calendar-plus me-2"></i>Nouveau RDV
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+{% block javascripts %}
+{{ parent() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Objet global pour stocker les instances de graphiques
+window.chartInstances = window.chartInstances || {};
+
+function destroyChartIfExists(chartId) {
+    if (window.chartInstances[chartId]) {
+        window.chartInstances[chartId].destroy();
+        delete window.chartInstances[chartId];
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Graphique des utilisateurs par rôle
+    destroyChartIfExists('usersByRoleChart');
+    const usersCtx = document.getElementById('usersByRoleChart').getContext('2d');
+    window.chartInstances['usersByRoleChart'] = new Chart(usersCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ chartData.usersByRole.labels|json_encode|raw }},
+            datasets: [{
+                data: {{ chartData.usersByRole.data|json_encode|raw }},
+                backgroundColor: {{ chartData.usersByRole.colors|json_encode|raw }},
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+
+    // Graphique des RDV par jour
+    destroyChartIfExists('rdvByDayChart');
+    const rdvDayCtx = document.getElementById('rdvByDayChart').getContext('2d');
+    window.chartInstances['rdvByDayChart'] = new Chart(rdvDayCtx, {
+        type: 'line',
+        data: {
+            labels: {{ chartData.rdvByDay.labels|json_encode|raw }},
+            datasets: [{
+                label: 'Rendez-vous',
+                data: {{ chartData.rdvByDay.data|json_encode|raw }},
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    // Graphique des spécialités utilisées
+    destroyChartIfExists('specialitesChart');
+    const specialitesCtx = document.getElementById('specialitesChart').getContext('2d');
+    window.chartInstances['specialitesChart'] = new Chart(specialitesCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ chartData.specialites.labels|json_encode|raw }},
+            datasets: [{
+                label: 'Utilisations',
+                data: {{ chartData.specialites.data|json_encode|raw }},
+                backgroundColor: {{ chartData.specialites.colors|json_encode|raw }},
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    // Graphique des consultations par mois
+    destroyChartIfExists('consultationsByMonthChart');
+    const consultationsCtx = document.getElementById('consultationsByMonthChart').getContext('2d');
+    window.chartInstances['consultationsByMonthChart'] = new Chart(consultationsCtx, {
+        type: 'line',
+        data: {
+            labels: {{ chartData.consultationsByMonth.labels|json_encode|raw }},
+            datasets: [{
+                label: 'Consultations',
+                data: {{ chartData.consultationsByMonth.data|json_encode|raw }},
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                borderColor: 'rgba(255, 99, 132, 1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}
